@@ -158,9 +158,9 @@ class ApiListControllerSpec extends AsyncHmrcSpec with GuiceOneAppPerSuite {
       val result = controller.endpointsCsv(fakeRequest)
       contentType(result) shouldBe Some("text/csv")
       contentAsString(result) shouldBe
-        """name,serviceName,context,version,source,status,access,environment,lastPublishedAt,categories,uriPattern,endpointName,method,authType,mdtpRepoLink
-          |Hello World,helloworld,test/hello,1.0,OAS,Stable,Public,Sandbox,2022-10-12T19:00:00Z,Other,/hello/world,Get hello world,Get,Application,https://catalogue.tax.service.gov.uk/repositories/helloworld
-          |Hello World,helloworld,test/hello,1.0,OAS,Stable,Public,Production,2022-10-12T19:00:00Z,Other,/hello/world,Get hello world,Get,Application,https://catalogue.tax.service.gov.uk/repositories/helloworld
+        """name,serviceName,context,version,status,access,environment,categories,uriPattern,endpointName,method,authType
+          |Hello World,helloworld,test/hello,1.0,Stable,Public,Sandbox,Other,/hello/world,Get hello world,Get,Application
+          |Hello World,helloworld,test/hello,1.0,Stable,Public,Production,Other,/hello/world,Get hello world,Get,Application
           |""".stripMargin
     }
 

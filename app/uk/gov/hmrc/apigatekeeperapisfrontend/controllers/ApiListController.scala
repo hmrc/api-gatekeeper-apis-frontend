@@ -117,17 +117,14 @@ class ApiListController @Inject() (
       ColumnDefinition("serviceName", defView => defView.serviceName),
       ColumnDefinition("context", defView => defView.context.value),
       ColumnDefinition("version", defView => defView.versionNbr.value),
-      ColumnDefinition("source", defView => defView.versionSource.toString),
       ColumnDefinition("status", defView => defView.status.toString),
       ColumnDefinition("access", defView => defView.access.toString),
       ColumnDefinition("environment", defView => defView.environment.displayText),
-      ColumnDefinition("lastPublishedAt", defView => defView.lastPublishedAt.map(_.toString).getOrElse("")),
       ColumnDefinition("categories", defView => defView.categories.map(_.displayText).mkString("|")),
       ColumnDefinition("uriPattern", defView => defView.uriPattern.toString),
       ColumnDefinition("endpointName", defView => defView.endpointName.toString),
       ColumnDefinition("method", defView => defView.method.toString),
-      ColumnDefinition("authType", defView => defView.authType.toString),
-      ColumnDefinition("mdtpRepoLink", defView => s"https://catalogue.tax.service.gov.uk/repositories/${defView.serviceName}")
+      ColumnDefinition("authType", defView => defView.authType.toString)
     )
 
     apmService
@@ -141,11 +138,9 @@ class ApiListController @Inject() (
                 apiDef.serviceName,
                 apiDef.context,
                 version.versionNbr,
-                version.versionSource,
                 version.status,
                 version.access,
                 Environment.Sandbox,
-                apiDef.lastPublishedAt,
                 apiDef.categories,
                 endpoint.uriPattern,
                 endpoint.endpointName,
@@ -162,11 +157,9 @@ class ApiListController @Inject() (
                 apiDef.serviceName,
                 apiDef.context,
                 version.versionNbr,
-                version.versionSource,
                 version.status,
                 version.access,
                 Environment.Production,
-                apiDef.lastPublishedAt,
                 apiDef.categories,
                 endpoint.uriPattern,
                 endpoint.endpointName,
