@@ -115,8 +115,8 @@ class ApiListControllerSpec extends AsyncHmrcSpec with GuiceOneAppPerSuite {
       contentType(result) shouldBe Some("text/csv")
       contentAsString(result) shouldBe
         """name,serviceName,context,version,source,status,access,environment,lastPublishedAt,openEndpoints,appEndpoints,userEndpoints,totalEndpoints,mdtpRepoLink
-          |Hello World,helloworld,test/hello,1.0,OAS,Stable,Public,Sandbox,2022-10-12T19:00:00Z,0,0,0,0,https://catalogue.tax.service.gov.uk/repositories/helloworld
-          |Hello World,helloworld,test/hello,1.0,OAS,Stable,Public,Production,2022-10-12T19:00:00Z,0,0,0,0,https://catalogue.tax.service.gov.uk/repositories/helloworld
+          |Hello World,helloworld,test/hello,1.0,OAS,Stable,Public,Sandbox,2022-10-12T19:00:00Z,0,1,0,1,https://catalogue.tax.service.gov.uk/repositories/helloworld
+          |Hello World,helloworld,test/hello,1.0,OAS,Stable,Public,Production,2022-10-12T19:00:00Z,0,1,0,1,https://catalogue.tax.service.gov.uk/repositories/helloworld
           |""".stripMargin
     }
 
@@ -131,6 +131,50 @@ class ApiListControllerSpec extends AsyncHmrcSpec with GuiceOneAppPerSuite {
       StrideAuthorisationServiceMock.Auth.sessionRecordNotFound()
       LdapAuthorisationServiceMock.Auth.notAuthorised
       val result = controller.csv(fakeRequest)
+      status(result) shouldBe Status.SEE_OTHER
+    }
+  }
+
+  "GET /endpoints-csv" should {
+    val fakeRequest = FakeRequest("GET", "/endpoints-csv")
+
+    "return 200 with stride auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+
+      val result = controller.endpointsCsv(fakeRequest)
+      status(result) shouldBe Status.OK
+    }
+
+    "return 200 with ldap auth" in new Setup {
+      StrideAuthorisationServiceMock.Auth.sessionRecordNotFound()
+      LdapAuthorisationServiceMock.Auth.succeeds
+      val result = controller.endpointsCsv(fakeRequest)
+      status(result) shouldBe Status.OK
+    }
+
+    "return endpoints CSV" in new Setup {
+      StrideAuthorisationServiceMock.Auth.succeeds(GatekeeperRoles.USER)
+
+      val result = controller.endpointsCsv(fakeRequest)
+      contentType(result) shouldBe Some("text/csv")
+      contentAsString(result) shouldBe
+        """name,serviceName,context,version,status,access,environment,categories,uriPattern,endpointName,method,authType
+          |Hello World,helloworld,test/hello,1.0,Stable,Public,Sandbox,Other,/hello/world,Get hello world,Get,Application
+          |Hello World,helloworld,test/hello,1.0,Stable,Public,Production,Other,/hello/world,Get hello world,Get,Application
+          |""".stripMargin
+    }
+
+    "return 403 for InsufficientEnrolments" in new Setup {
+      StrideAuthorisationServiceMock.Auth.hasInsufficientEnrolments()
+      LdapAuthorisationServiceMock.Auth.notAuthorised
+      val result = controller.endpointsCsv(fakeRequest)
+      status(result) shouldBe Status.FORBIDDEN
+    }
+
+    "return 303 for SessionRecordNotFound" in new Setup {
+      StrideAuthorisationServiceMock.Auth.sessionRecordNotFound()
+      LdapAuthorisationServiceMock.Auth.notAuthorised
+      val result = controller.endpointsCsv(fakeRequest)
       status(result) shouldBe Status.SEE_OTHER
     }
   }

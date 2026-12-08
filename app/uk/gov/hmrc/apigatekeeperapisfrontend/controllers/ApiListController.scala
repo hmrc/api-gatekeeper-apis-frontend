@@ -24,7 +24,7 @@ import play.api.mvc.{Action, AnyContent, MessagesControllerComponents}
 import uk.gov.hmrc.apigatekeeperapisfrontend.controllers.actions.GatekeeperRoleActions
 import uk.gov.hmrc.apigatekeeperapisfrontend.services.ApmService
 import uk.gov.hmrc.apigatekeeperapisfrontend.utils.CsvHelper.ColumnDefinition
-import uk.gov.hmrc.apigatekeeperapisfrontend.utils.{ApiDefinitionView, CsvHelper}
+import uk.gov.hmrc.apigatekeeperapisfrontend.utils.{ApiDefinitionView, ApiEndpointView, CsvHelper}
 import uk.gov.hmrc.apigatekeeperapisfrontend.views.html.ApiListPage
 import uk.gov.hmrc.apiplatform.modules.apis.domain.models.AuthType
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.Environment
@@ -111,4 +111,65 @@ class ApiListController @Inject() (
       .map(views => Ok(CsvHelper.toCsvString(columnDefinitions, views)).as("text/csv"))
   }
 
+  val endpointsCsv: Action[AnyContent] = loggedInOnly() { implicit request =>
+    val columnDefinitions: Seq[ColumnDefinition[ApiEndpointView]] = Seq(
+      ColumnDefinition("name", defView => defView.name),
+      ColumnDefinition("serviceName", defView => defView.serviceName),
+      ColumnDefinition("context", defView => defView.context.value),
+      ColumnDefinition("version", defView => defView.versionNbr.value),
+      ColumnDefinition("status", defView => defView.status.toString),
+      ColumnDefinition("access", defView => defView.access.toString),
+      ColumnDefinition("environment", defView => defView.environment.displayText),
+      ColumnDefinition("categories", defView => defView.categories.map(_.displayText).mkString("|")),
+      ColumnDefinition("uriPattern", defView => defView.uriPattern.toString),
+      ColumnDefinition("endpointName", defView => defView.endpointName.toString),
+      ColumnDefinition("method", defView => defView.method.toString),
+      ColumnDefinition("authType", defView => defView.authType.toString)
+    )
+
+    apmService
+      .fetchAllApis()
+      .map(container =>
+        container.sandbox.flatMap(apiDef =>
+          apiDef.versionsAsList.flatMap(version =>
+            version.endpoints.map(endpoint =>
+              ApiEndpointView(
+                apiDef.name,
+                apiDef.serviceName,
+                apiDef.context,
+                version.versionNbr,
+                version.status,
+                version.access,
+                Environment.Sandbox,
+                apiDef.categories,
+                endpoint.uriPattern,
+                endpoint.endpointName,
+                endpoint.method,
+                endpoint.authType
+              )
+            )
+          )
+        ) ++ container.production.flatMap(apiDef =>
+          apiDef.versionsAsList.flatMap(version =>
+            version.endpoints.map(endpoint =>
+              ApiEndpointView(
+                apiDef.name,
+                apiDef.serviceName,
+                apiDef.context,
+                version.versionNbr,
+                version.status,
+                version.access,
+                Environment.Production,
+                apiDef.categories,
+                endpoint.uriPattern,
+                endpoint.endpointName,
+                endpoint.method,
+                endpoint.authType
+              )
+            )
+          )
+        )
+      )
+      .map(views => Ok(CsvHelper.toCsvString(columnDefinitions, views)).as("text/csv"))
+  }
 }

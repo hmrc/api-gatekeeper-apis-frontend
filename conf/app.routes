@@ -4,6 +4,7 @@
 
 GET        /                                uk.gov.hmrc.apigatekeeperapisfrontend.controllers.ApiListController.page
 GET        /csv                             uk.gov.hmrc.apigatekeeperapisfrontend.controllers.ApiListController.csv
+GET        /endpoints-csv                   uk.gov.hmrc.apigatekeeperapisfrontend.controllers.ApiListController.endpointsCsv
 GET        /api-details/:serviceName        uk.gov.hmrc.apigatekeeperapisfrontend.controllers.ApiDetailsController.page(serviceName: String)
 GET        /api-details/:serviceName/events uk.gov.hmrc.apigatekeeperapisfrontend.controllers.ApiDetailsController.events(serviceName: String)
 

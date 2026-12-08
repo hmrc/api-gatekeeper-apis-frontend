@@ -19,7 +19,7 @@ package uk.gov.hmrc.apigatekeeperapisfrontend.utils
 import java.io.StringWriter
 import java.time.Instant
 
-import uk.gov.hmrc.apiplatform.modules.apis.domain.models.{ApiAccessType, ApiStatus, ApiVersionSource, ServiceName}
+import uk.gov.hmrc.apiplatform.modules.apis.domain.models.*
 import uk.gov.hmrc.apiplatform.modules.common.domain.models.{ApiContext, ApiVersionNbr, Environment}
 
 case class ApiDefinitionView(
@@ -36,6 +36,21 @@ case class ApiDefinitionView(
     appEndpoints: Int,
     userEndpoints: Int,
     totalEndpoints: Int
+  )
+
+case class ApiEndpointView(
+    name: String,
+    serviceName: ServiceName,
+    context: ApiContext,
+    versionNbr: ApiVersionNbr,
+    status: ApiStatus,
+    access: ApiAccessType,
+    environment: Environment,
+    categories: List[ApiCategory],
+    uriPattern: Endpoint.UriPattern,
+    endpointName: Endpoint.Name,
+    method: HttpMethod,
+    authType: AuthType
   )
 
 object CsvHelper {

@@ -31,13 +31,24 @@ trait ApiDataTestData extends FixedClock {
   val defaultServiceName: ServiceName = ServiceName("helloworld")
   val defaultEvent: DisplayApiEvent   = DisplayApiEvent(defaultServiceName, instant, "API Version Change", Environment.Sandbox, List.empty)
 
+  val defaultEndpoint: Endpoint =
+    Endpoint(
+      Endpoint.UriPattern("/hello/world"),
+      Endpoint.Name("Get hello world"),
+      HttpMethod.Get,
+      AuthType.Application,
+      ResourceThrottlingTier.Unlimited,
+      None,
+      List.empty
+    )
+
   val defaultApiDefinition: ApiDefinition = ApiDefinition(
     serviceName = defaultServiceName,
     serviceBaseUrl = ServiceBaseUrl("a.com/"),
     name = Name("Hello World"),
     description = Description("This is a test api"),
     context = defaultContext,
-    versions = Map(defaultVersion -> ApiVersion(defaultVersion, ApiStatus.Stable, ApiAccessType.Public, List(), true, None, ApiVersionSource.OAS)),
+    versions = Map(defaultVersion -> ApiVersion(defaultVersion, ApiStatus.Stable, ApiAccessType.Public, List(defaultEndpoint), true, None, ApiVersionSource.OAS)),
     isTestSupport = false,
     lastPublishedAt = Some(defaultPublish),
     categories = List(ApiCategory.Other)

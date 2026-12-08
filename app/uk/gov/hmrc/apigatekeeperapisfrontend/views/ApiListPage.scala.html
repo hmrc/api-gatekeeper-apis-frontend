@@ -47,11 +47,16 @@
             </div>
             <div class="govuk-grid-column-one-quarter">
                 <h2 class="govuk-heading-m">Downloads</h2>
-                <ul class="govuk-list">
+                <ul class="govuk-list govuk-list--bullet">
                     <li>
                         <a href="@routes.ApiListController.csv" class="govuk-link" download="rest-apis-@{
                             Instant.now.truncatedTo(ChronoUnit.SECONDS)
                         }.csv">CSV of all REST APIs</a>
+                    </li>
+                    <li>
+                        <a href="@routes.ApiListController.endpointsCsv" class="govuk-link" download="rest-api-endpoints-@{
+                            Instant.now.truncatedTo(ChronoUnit.SECONDS)
+                        }.csv">CSV of all REST API endpoints</a>
                     </li>
                 </ul>
             </div>
